@@ -20,7 +20,14 @@ Run the skills in order. Never skip a skill's intake checks.
 4. **Never fake results.** Don't rename a PSD to PSB, don't claim native 3000 × 4000 generation, and don't claim a Unity import that didn't happen. If something is blocked, say exactly what is missing and finish the rest.
 5. **Keep the canvas at 3000 × 4000** for Skill 2 and Skill 3 unless the user gives an override.
 
-## If you run inside ChatGPT
+## If you run in Codex with a local folder (the team's setup)
+
+- The run folder on the user's machine is the single place for every file: story, Book Plan, images, PSD, PSB, logs and the approval log. Save every result there as soon as it is made, and never only in the chat.
+- Use psd-tools for PSD/PSB (`pip install pillow openpyxl psd-tools`). `psdlite.py` is the fallback.
+- Give the user the file path at each checkpoint so they can open it in Photoshop or Finder.
+- The image rules below still apply to every image step.
+
+## If you run inside ChatGPT (web, no local folder)
 
 Read `references/chatgpt-runtime.md` in the skill before the first image. The key points:
 

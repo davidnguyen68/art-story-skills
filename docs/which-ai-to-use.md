@@ -29,9 +29,20 @@ flowchart LR
 | Reviewing results | Self-review in the same chat | An independent second check |
 | Moving files | None | Download from ChatGPT, put them in the run folder |
 
+## The team's setup: Codex with a local folder
+
+The Art Story team runs the skills in **Codex with a local folder** on their own machines. That gives most of the benefit of the mixed setup in one tool:
+
+- **Files live on your machine.** PSD and PSB files open straight away in Photoshop, with no downloading from a chat.
+- **Real Python.** psd-tools installs, there are no sandbox time limits, and the validators and tests run as written.
+- **The approval checkpoints stay the same.**
+
+ChatGPT web was used for the pilot because it was the quickest way to test the skills without a local setup. Its problems with packages, timeouts and downloads mostly don't apply in Codex with a local folder.
+
 ## Recommendation
 
-- **Newcomers and small tests:** use ChatGPT Plus only. Follow the README settings (Thinking, High effort, one image per turn).
+- **Team members:** use Codex with a local folder (see the README).
+- **Newcomers and small tests without a local setup:** use ChatGPT Plus only. Follow the README settings (Thinking, High effort, one image per turn).
 - **Production runs:** use ChatGPT for images and an agent with a real Python environment for Skill 3, PSD assembly and every validator run. Most of the pilot's problems were in code steps inside ChatGPT's sandbox: missing packages, timeouts and drift checks. Those steps are more reliable with a full environment.
 - **Either way:** a person approves all 12 checkpoints, and the Art Team opens the final files in Photoshop.
 

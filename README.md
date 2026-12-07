@@ -69,7 +69,8 @@ The AI fills in that list and shows it to you before it asks for approval.
 
 | Need | Why |
 |---|---|
-| **ChatGPT Plus** ($20/month) or higher | Makes all the images. No API key needed. |
+| **ChatGPT Plus** ($20/month) or higher | Makes all the images and gives access to Codex. No API key needed. |
+| **Codex** with a local folder (team setup) | Runs the skills and keeps every file on your machine |
 | The 3 skill zips from [`dist/`](dist) | Upload them to ChatGPT (or Claude, Codex) as skills |
 | Your story as a `.txt` file and a few style reference images | The input to Skill 1 |
 | Photoshop (Art Team) | A one-time open test of the PSD and PSB, and the final Art Team review |
@@ -86,7 +87,31 @@ The AI fills in that list and shows it to you before it asks for approval.
 
 ChatGPT Plus has a rolling image limit. One puzzle used about 60 image calls in the pilot, so plan a full book over several days.
 
-### Run it
+### Run it: team setup (Codex with a local folder)
+
+This is how the Art Story team runs the skills. All assets, PSD and PSB files are stored in a folder on your own machine, so you can open them straight away in Photoshop or Finder.
+
+```mermaid
+flowchart LR
+    subgraph Mac["Your machine"]
+        F["📁 Run folder<br/>story, Book Plan, images,<br/>PSD, PSB, logs"]
+        P["Photoshop<br/>opens PSD / PSB directly"]
+    end
+    C["Codex<br/>runs the skill, scripts,<br/>validators"] <--> F
+    F --> P
+    H["👤 You approve<br/>12 checkpoints"] --> C
+```
+
+1. Clone this repo, or unzip `dist/art-story-skills-v2.1.zip`, and install the skills from `skills/` into Codex.
+2. Make a run folder for the book, for example `~/ArtStory/<book>/`, and put the story TXT and reference images in it.
+3. Open Codex in that folder and say: *"Use plan-book-visuals with the story TXT and reference images in this folder."*
+4. Install the checker libraries once: `pip install pillow openpyxl psd-tools`. Locally the validators use psd-tools. `psdlite.py` is only the fallback.
+5. Approve each checkpoint when asked. Open the PSD and PSB files in Photoshop yourself before you approve them.
+6. Go on with *produce-puzzle-artwork* and *prepare-game-ready-psb* in the same folder.
+
+The ChatGPT runtime rules (one image per turn, hard stop of 5 calls per item, donor-only edits) still apply to every image step, whichever tool makes the image.
+
+### Run it: ChatGPT web only (no local folder)
 
 1. Download `dist/art-story-skills-v2.1.zip` (everything: skills, docs, tests, example) or the three single-skill zips (`dist/<skill>-v2.1.zip`, the format ChatGPT and Claude accept as skills).
 2. Add the skills to ChatGPT (or another agent that reads `SKILL.md` skills).
