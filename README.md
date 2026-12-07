@@ -8,6 +8,7 @@ A person approves the work at 12 checkpoints, and the AI does the rest in betwee
 - **What changed since then:** see [CHANGES.md](CHANGES.md)
 - **For AI agents:** start with [AGENTS.md](AGENTS.md)
 - **ChatGPT only, or ChatGPT + Claude?** see [docs/which-ai-to-use.md](docs/which-ai-to-use.md)
+- **What is still open, and who owns it:** see [docs/open-items.md](docs/open-items.md)
 
 ---
 
@@ -140,6 +141,7 @@ The last results are in [`tests/test-results.txt`](tests/test-results.txt).
 | Skill 1 in ChatGPT | ✅ Passed a full pilot (1 puzzle, 13 images) |
 | Skill 2 in ChatGPT | ⚠️ Ran end to end. The fixes from the pilot are in v2.1 but not yet re-run on real images. |
 | Skill 3 in ChatGPT | ⚠️ Guideline sample made. The PSB can now be written with `psdlite.py`. |
+| PSD/PSB opened in other programs | ✅ psd-tools, ImageMagick, GIMP (see tests/reader-compat) |
 | PSD/PSB opened in Photoshop | ⏳ Needs one Art Team open test |
 | Unity import | ⏳ Not tested |
 | Layer order settings | ⏳ `round_stack` (default `1_bottom`) and `gl_position` (default `below_obj`) need the Unity importer owner to confirm |

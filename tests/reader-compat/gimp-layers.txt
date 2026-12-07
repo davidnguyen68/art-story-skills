@@ -1,0 +1,37 @@
+== /tmp/rt/skill2.psd 3000x4000
+L MASTER_REFERENCE vis=0 lock=0
+L OBJ_008 vis=1 lock=0
+L OBJ_007 vis=1 lock=0
+L OBJ_006 vis=1 lock=0
+L OBJ_005 vis=1 lock=0
+L OBJ_004 vis=1 lock=0
+L OBJ_003 vis=1 lock=0
+L OBJ_002 vis=1 lock=0
+L OBJ_001 vis=1 lock=0
+L Layer 0 vis=1 lock=0
+== /tmp/rt/skill3.psd 3000x4000
+G OBJ vis=1 lock=0
+  G Layer_3 #1 vis=1 lock=0
+    L 8 vis=1 lock=0
+    L 7 vis=1 lock=0
+    L 6 vis=1 lock=0
+    L 5 vis=1 lock=0
+  G Layer_2 #1 vis=1 lock=0
+    L 4 vis=1 lock=0
+    L 3 vis=1 lock=0
+  G Layer_1 #1 vis=1 lock=0
+    L 2 vis=1 lock=0
+    L 1 vis=1 lock=0
+G GL vis=1 lock=0
+  G Layer_3 vis=1 lock=0
+    L GL_8 vis=1 lock=0
+    L GL_7 vis=1 lock=0
+    L GL_6 vis=1 lock=0
+    L GL_5 vis=1 lock=0
+  G Layer_2 vis=1 lock=0
+    L GL_4 vis=1 lock=0
+    L GL_3 vis=1 lock=0
+  G Layer_1 vis=1 lock=0
+    L GL_2 vis=1 lock=0
+    L GL_1 vis=1 lock=0
+L BG vis=1 lock=0
