@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Skill 2 package validator.
   python scripts/validate-package.py <run-folder> --stage objects   # at the Objects gate
+  python scripts/validate-package.py <run-folder> --stage stage0    # at the Stage 0 gate
   python scripts/validate-package.py <run-folder> --stage psd       # at the PSD gate
   python scripts/validate-package.py <run-folder> --stage handoff   # after final PSD approval
 Checks structure, the 3000x4000 lock, empty rounds, stacking order vs reveal rounds,
-master-vs-rebuild drift, PSD structure (psd-tools if installed, else the bundled psdlite reader) and, at handoff, the five
+Stage 0 vs master outside the removed areas, master-vs-rebuild drift, PSD structure (psd-tools if installed, else the bundled psdlite reader) and, at handoff, the five
 recorded human approvals. It never replaces human review or approval."""
 import sys, argparse, csv, json, math
 from pathlib import Path
@@ -15,7 +16,7 @@ GATES = ['master', 'object plan', 'objects', 'stage 0', 'psd']
 
 def validate(root, stage='psd'):
     handoff = stage == 'handoff'
-    from PIL import Image, ImageChops
+    from PIL import Image, ImageChops, ImageFilter
     errors, notes = [], []
     def check(ok, msg):
         if not ok: errors.append(msg)
@@ -88,8 +89,9 @@ def validate(root, stage='psd'):
             hg = r.get('hidden_geometry', '').strip().lower()
             check(hg in ('none', 'completed'), f"{label}: hidden_geometry must be 'none' (nothing was hidden) or 'completed' (hidden parts drawn and joined); got {r.get('hidden_geometry')!r}. Texture-filled or missing hidden parts are not accepted")
             if hg == 'completed': check(bool(r.get('notes', '').strip()), f'{label}: hidden_geometry completed needs a note naming the completed parts and method')
-            baked = r['transforms_baked'].lower()
-            check(baked in ('true', 'false'), f'{label}: transforms_baked must be true/false')
+            # FIX (v2.1 retest): yes/no were rejected; accept the common spellings, report anything else
+            baked = {'true': 'true', 'yes': 'true', '1': 'true', 'false': 'false', 'no': 'false', '0': 'false'}.get(r['transforms_baked'].strip().lower(), r['transforms_baked'])
+            check(baked in ('true', 'false'), f'{label}: transforms_baked must be true or false; got {r["transforms_baked"]!r}')
             if baked == 'true': check(scale == 1 and rotation == 0, f'{label}: baked transform would be applied twice')
             if scale == 1 and rotation == 0 and alpha.getbbox():
                 l, t, rr, b = alpha.getbbox()
@@ -103,7 +105,8 @@ def validate(root, stage='psd'):
     check(found == set(filenames), 'Asset folder PNGs differ from manifest')
     zs = [p[0] for p in placed]; check(len(zs) == len(set(zs)), 'z_order values must be unique')
     imgs = {}
-    for name in (('MASTER_ARTWORK_APPROVED.png',) if stage == 'objects' else ('MASTER_ARTWORK_APPROVED.png', 'STAGE_0_APPROVED.png', 'reconstruction.png')):
+    want = {'objects': ('MASTER_ARTWORK_APPROVED.png',), 'stage0': ('MASTER_ARTWORK_APPROVED.png', 'STAGE_0_APPROVED.png')}
+    for name in want.get(stage, ('MASTER_ARTWORK_APPROVED.png', 'STAGE_0_APPROVED.png', 'reconstruction.png')):
         if not (root / name).is_file(): errors.append(f'Missing {name}'); continue
         imgs[name] = Image.open(root / name).convert('RGB'); check(imgs[name].size == (W, H), f'{name}: canvas mismatch')
     # FIX: stacking order must be reproducible when objects are grouped by reveal round
@@ -132,6 +135,32 @@ def validate(root, stage='psd'):
         if bad:
             xs = [t[0] for t in bad]; ys = [t[1] for t in bad]
             errors.append(f'{label}: {len(bad)} changed {tile}px tiles in region ({min(xs)},{min(ys)})-({max(xs) + tile},{max(ys) + tile})')
+    # FIX (v2.1 retest): Stage 0 had no validator. Outside the removed areas it must equal the master.
+    if stage != 'objects' and 'MASTER_ARTWORK_APPROVED.png' in imgs and 'STAGE_0_APPROVED.png' in imgs:
+        mpath = root / 'STAGE_0_MASK.png'
+        extra = None
+        if mpath.is_file():
+            extra = Image.open(mpath).convert('L').point(lambda v: 255 if v > 127 else 0)
+            if extra.size != (W, H): errors.append('STAGE_0_MASK.png: canvas mismatch'); extra = None
+        mask = None
+        if len(placed) < N and extra is None:
+            errors.append('STAGE_0_MASK.png is needed: some objects have non-baked transforms, so the removed areas cannot be worked out from the assets')
+        else:
+            mask = Image.new('L', (W, H), 0)
+            for _, _, _, rgba, x, y in placed: mask.paste(255, (x, y), rgba.getchannel('A').point(lambda v: 255 if v > 0 else 0))
+            if extra is not None: mask = ImageChops.lighter(mask, extra)
+            notes.append('Stage 0 compared outside the object cut-outs' + (' and STAGE_0_MASK.png' if extra is not None else ''))
+        if mask is not None:
+            feather = max(4, W // 375)   # small feather band around removed areas (8 px at 3000 wide)
+            mask = mask.filter(ImageFilter.BoxBlur(feather)).point(lambda v: 255 if v > 0 else 0)
+            diff = ImageChops.difference(imgs['MASTER_ARTWORK_APPROVED.png'], imgs['STAGE_0_APPROVED.png']).convert('L').point(lambda v: 255 if v > 24 else 0)
+            outside = ImageChops.subtract(diff, mask)
+            changed = outside.histogram()[255]
+            area = W * H - mask.histogram()[255]
+            if changed > 0.0005 * max(1, area):
+                l, t, rr, b = outside.getbbox()
+                errors.append(f'Stage 0 differs from master outside the removed areas: {changed} changed pixels in region ({l},{t})-({rr},{b}). Keep master pixels there; if the changes are removed shadows or fragments of movable objects, add them to STAGE_0_MASK.png (white = removed area)')
+    if stage == 'stage0': return errors, notes
     if 'MASTER_ARTWORK_APPROVED.png' in imgs and 'reconstruction.png' in imgs:
         drift(imgs['MASTER_ARTWORK_APPROVED.png'], imgs['reconstruction.png'], 'Rebuilt image differs from master')
     # FIX: PSD structure, when a reader is available
@@ -167,7 +196,7 @@ def validate(root, stage='psd'):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument('run_folder', type=Path)
-    ap.add_argument('--stage', choices=['objects', 'psd', 'handoff'], default='psd'); ap.add_argument('--handoff', action='store_true', help='same as --stage handoff')
+    ap.add_argument('--stage', choices=['objects', 'stage0', 'psd', 'handoff'], default='psd'); ap.add_argument('--handoff', action='store_true', help='same as --stage handoff')
     a = ap.parse_args()
     errs, notes = validate(a.run_folder, 'handoff' if a.handoff else a.stage)
     print(json.dumps({'structural_checks_passed': not errs, 'errors': errs, 'notes': notes,

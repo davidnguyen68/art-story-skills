@@ -5,13 +5,13 @@ Last updated: 7 Dec 2026.
 ```mermaid
 flowchart LR
     subgraph Done["✅ Done and tested"]
-        d1["57 automated tests"]
+        d1["62 automated tests"]
         d2["psdlite files open in<br/>psd-tools, ImageMagick, GIMP"]
         d3["Repo, docs, zips"]
     end
-    subgraph Claude["⏳ Claude, once David approves"]
-        c1["Re-run Skill 2 + Skill 3 sample<br/>in ChatGPT with v2.1"]
-        c2["Count image calls<br/>for one puzzle"]
+    subgraph Retest["✅ Retest done (7 Dec)"]
+        c1["Skill 2 + 3 re-run<br/>in ChatGPT with v2.1"]
+        c2["8 image calls<br/>for one puzzle"]
     end
     subgraph Others["👥 Needs other people"]
         o1["Art Team: open PSD + PSB<br/>in Photoshop"]
@@ -22,8 +22,9 @@ flowchart LR
 
 | # | Item | Who | Status | How to close it |
 |---|---|---|---|---|
-| 1 | Re-run Skill 2 (and the Skill 3 sample) on real images with v2.1, to prove the art fixes | Claude, in ChatGPT | ⏳ Waiting for David's go-ahead on the retest checkpoints | Run P001 again: new master with the occlusion check, objects with donor repair, Stage 0 that keeps master pixels, PSD and PSB through psdlite, validators |
-| 2 | Image budget for one puzzle | Claude, during item 1 | ⏳ | The pilot used about 60 calls. Item 1 records the exact count with v2.1. |
+| 1 | Re-run Skill 2 and Skill 3 on real images with v2.1 | Claude, in ChatGPT | ✅ Done, pilot quality only | All 8 checkpoints ran and a real PSB was made and validated. Objects took 2 image calls (17 before). The PSD still drifts from the master (175 tiles), Stage 0 shows seams. 5 more fixes (20 to 24) came out of it. See [CHANGES.md](../CHANGES.md). |
+| 2 | Image budget for one puzzle | Claude, during item 1 | ✅ | Skill 2 and 3 used 8 image calls in the retest (master 3, objects 2, Stage 0 3). |
+| 2b | Art quality at Skill 2 (master occlusion, Stage 0 seams, PSD drift) | **Art Team**, with the next run | ⏳ | The new BLOCKING rules stop these at the checkpoint. A person fixes them in Photoshop or approves a re-made master. |
 | 3 | psdlite files open in other programs | Claude | ✅ Done | psd-tools, ImageMagick and GIMP all read them correctly. See [tests/reader-compat](../tests/reader-compat/README.md). |
 | 4 | **Photoshop open test** of one PSD and one PSB from psdlite | **Art Team** | ⏳ | Open both files. Check that layer names, groups, the hidden master, the Layer 0 lock and transparency look right, then save as PSB. Note the result in this file. |
 | 5 | **Layer order decision**: `round_stack` (default `1_bottom`) and `gl_position` (default `below_obj`) | **Unity importer owner, with Mai V's team** | ⏳ | Say which game round is the bottom group, and whether guidelines sit under or over the objects. Update both skills' defaults. |

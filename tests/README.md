@@ -4,4 +4,4 @@
 
 - Needs Python 3, Pillow and openpyxl. psd-tools is optional: some cases run as if it were missing (`nopt.py`), the same as inside ChatGPT.
 - It takes about 8 minutes.
-- Last run: `test-results.txt` (57/57 OK, 7 Dec 2026).
+- Last run: `test-results.txt` (62/62 OK, 7 Dec 2026).

@@ -32,9 +32,14 @@ for z,(oid,name,layer,shape,bb,col) in enumerate(objs,1):
     crop=layer_img.crop((l,t,r,b))
     if variant=='shifted' and oid=='OBJ-04': l+=int(150*s)   # placement drift
     rel=f'Layer_{layer:02d}/{oid}_{name}.png'; (out/rel).parent.mkdir(exist_ok=True); crop.save(out/rel)
-    assets.append(dict(object_id=oid,name=name,filename=rel,gameplay_layer=layer,x=l,y=t,width=crop.width,height=crop.height,scale=1,rotation=0,z_order=z,hidden_geometry='none',extraction_method='mask',transforms_baked='true',edge_exception='',notes=''))
+    assets.append(dict(object_id=oid,name=name,filename=rel,gameplay_layer=layer,x=l,y=t,width=crop.width,height=crop.height,scale=1,rotation=0,z_order=z,hidden_geometry='none',extraction_method='mask',transforms_baked=('Yes' if variant=='baked_yes' else 'true'),edge_exception='',notes=''))
 if variant=='blank_layer': assets[2]['gameplay_layer']=''
 master.convert('RGB').save(out/'MASTER_ARTWORK_APPROVED.png'); bg.convert('RGB').save(out/'STAGE_0_APPROVED.png')
+if variant=='stage0_drift':   # Stage 0 adds a door outside every removed object
+    s0=bg.copy(); ImageDraw.Draw(s0).rectangle([int(2550*s),int(200*s),int(2950*s),int(1100*s)],fill=(90,60,40,255)); s0.convert('RGB').save(out/'STAGE_0_APPROVED.png')
+if variant=='stage0_shadow':  # a removed shadow outside the object alpha, declared in STAGE_0_MASK.png
+    m0=master.copy(); ImageDraw.Draw(m0).rectangle([int(2300*s),int(3600*s),int(2900*s),int(3700*s)],fill=(40,30,20,255)); m0.convert('RGB').save(out/'MASTER_ARTWORK_APPROVED.png')
+    mk=Image.new('L',(W,H),0); ImageDraw.Draw(mk).rectangle([int(2300*s),int(3600*s),int(2900*s),int(3700*s)],fill=255); mk.save(out/'STAGE_0_MASK.png')
 recon=bg.copy()
 for a in assets:
     recon.alpha_composite(Image.open(out/a['filename']).convert('RGBA'),(a['x'],a['y']))

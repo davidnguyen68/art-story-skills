@@ -143,18 +143,18 @@ Every skill has a validator script. It checks the files, but not the art itself.
 # Skill 1
 python skills/plan-book-visuals/scripts/validate_run_package.py <run-folder> [--handoff]
 # Skill 2
-python skills/produce-puzzle-artwork/scripts/validate-package.py <run-folder> --stage objects|psd|handoff
+python skills/produce-puzzle-artwork/scripts/validate-package.py <run-folder> --stage objects|stage0|psd|handoff
 # Skill 3
 python skills/prepare-game-ready-psb/scripts/validate-guidelines.py <file.psd|.psb> <skill2-run> <id-mapping.csv> --stage sample|full|psb
 ```
 
 Requirements: Python 3 and Pillow (openpyxl for Skill 1). psd-tools is used if it is installed. If it isn't, the bundled `psdlite.py` is used, which is what happens inside ChatGPT.
 
-The test suite runs 57 small cases on fake packages, good and broken, and checks that each validator gives the right answer:
+The test suite runs 62 small cases on fake packages, good and broken, and checks that each validator gives the right answer:
 
 ```bash
 pip install pillow openpyxl psd-tools   # psd-tools is optional
-bash tests/run_tests.sh                 # 57 lines, each should end in OK
+bash tests/run_tests.sh                 # 62 lines, each should end in OK
 ```
 
 The last results are in [`tests/test-results.txt`](tests/test-results.txt).

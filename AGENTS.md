@@ -16,7 +16,7 @@ Run the skills in order. Never skip a skill's intake checks.
 
 1. **Human checkpoints are mandatory.** There are 12 (Skill 1: 3, Skill 2: 5, Skill 3: 4). Stop at each one, show the must-pass list from `references/gate-checklists.md`, and wait for an explicit approval. Silence, `next`, a file name or a passing validator is never approval.
 2. **Log every decision** in the run's approval log, with a version. A test-quality approval is logged as `Approved-pilot` and never counts for production handoff.
-3. **Run the validator** named in `SKILL.md` at each stage and show its output. A pass checks structure only. A person still judges the art.
+3. **Run the validator** named in `SKILL.md` at each stage and show its output. A pass checks structure only. A person still judges the art. A failing validator, or any check marked **BLOCKING**, stops the gate: fix it first, or show the failure and let the person decide. No standing or pilot approval covers it.
 4. **Never fake results.** Don't rename a PSD to PSB, don't claim native 3000 × 4000 generation, and don't claim a Unity import that didn't happen. If something is blocked, say exactly what is missing and finish the rest.
 5. **Keep the canvas at 3000 × 4000** for Skill 2 and Skill 3 unless the user gives an override.
 

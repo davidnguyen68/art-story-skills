@@ -34,6 +34,11 @@ S2   2px edge halo (valid)                        expect=pass got=pass OK
 S2   broken PSD (renamed Layer 0, master shown)   expect=fail got=fail OK
 S2   no source_size/upscaler (v2.1)               expect=fail got=fail OK
 S2   no source_size, objects stage still ok       expect=pass got=pass OK
+S2   good package, stage0 stage (v2.1 retest)     expect=pass got=pass OK
+S2   Stage 0 adds a door outside removed areas    expect=fail got=fail OK
+S2   Stage 0 drift also fails psd stage           expect=fail got=fail OK
+S2   removed shadow declared in STAGE_0_MASK.png  expect=pass got=pass OK
+S2   transforms_baked written as Yes (valid)      expect=pass got=pass OK
 S2   hidden parts texture-filled (not drawn)      expect=fail got=fail OK
 S2   hidden parts completed, with note (valid)    expect=pass got=pass OK
 S2   hidden parts completed, no note              expect=fail got=fail OK

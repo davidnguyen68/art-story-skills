@@ -58,7 +58,7 @@ c1 P "out-of-scope row without Pilot approval" "" fail
 # ---------- Skill 2 ----------
 r2(){ python3 -I s2_build.py $T/f2_$1 $2 >/dev/null 2>&1; python3 -I s2_post.py $T/f2_$1 $3 $4 ${5:-}; }
 r2 A happy 1_top yes; r2 B happy 1_bottom yes; r2 C happy none yes; r2 D small_canvas 1_top yes; r2 E empty_layer 1_top yes
-r2 F shifted 1_top yes; r2 G blank_layer 1_top yes; r2 H missing_png 1_top yes; r2 I happy 1_top no; r2 J happy 1_top yes halo; r2 M nosource 1_top yes
+r2 S stage0_drift 1_top yes; r2 T stage0_shadow 1_top yes; r2 U baked_yes 1_top yes; r2 F shifted 1_top yes; r2 G blank_layer 1_top yes; r2 H missing_png 1_top yes; r2 I happy 1_top no; r2 J happy 1_top yes halo; r2 M nosource 1_top yes
 rm -rf f2_K; cp -r f2_A f2_K; python3 -I -c "
 from psd_tools import PSDImage;p='./f2_K/FINAL_ARTWORK_APPROVED.psd';d=PSDImage.open(p);d[0].name='Background';d[-1].visible=True;d.save(p)"
 c2(){ python3 -I $V2 $T/f2_$1 --stage $3 >/tmp/c2.json 2>&1; e=$?; [ $e = 0 ] && g=pass || { [ $e = 1 ] && g=fail || g=CRASH; }; res S2 "$2" $4 $g; }
@@ -77,6 +77,11 @@ c2 J "2px edge halo (valid)" psd pass
 c2 K "broken PSD (renamed Layer 0, master shown)" psd fail
 c2 M "no source_size/upscaler (v2.1)" psd fail
 c2 M "no source_size, objects stage still ok" objects pass
+c2 A "good package, stage0 stage (v2.1 retest)" stage0 pass
+c2 S "Stage 0 adds a door outside removed areas" stage0 fail
+c2 S "Stage 0 drift also fails psd stage" psd fail
+c2 T "removed shadow declared in STAGE_0_MASK.png" stage0 pass
+c2 U "transforms_baked written as Yes (valid)" objects pass
 for v in N O P; do rm -rf f2_$v; cp -r f2_A f2_$v; done
 python3 -I - <<'PY'
 import csv

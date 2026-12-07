@@ -12,7 +12,8 @@ timeline
                        : Layer order rule, approval checks, Skill 3 validator
     7 Dec 2026 afternoon : v2.1 · Live ChatGPT pilot on 1 puzzle
                          : 19 problems found, 19 fixes
-                         : 57 test cases, all passing
+    7 Dec 2026 evening : v2.1 retest of Skill 2 and 3 in ChatGPT
+                       : 5 more fixes, 62 test cases, all passing
 ```
 
 ## The big picture
@@ -104,6 +105,39 @@ pie showData
 
 Problem 8 was caught by ChatGPT itself. Problem 9 was caught by David at the objects checkpoint.
 
+## v2.1 retest: Skill 2 and Skill 3 again, with the fixed skills
+
+The same puzzle was run again in ChatGPT with v2.1. Every checkpoint was approved as a pilot only (`Approved-pilot`), so none of it counts for production.
+
+```mermaid
+xychart-beta
+    title "Image calls to make the 8 cut-out objects"
+    x-axis ["First pilot", "Retest"]
+    y-axis "Image calls" 0 --> 20
+    bar [17, 2]
+```
+
+| What we measured | First pilot | Retest |
+|---|---|---|
+| Image calls for the 8 objects | 17 | 2 |
+| Image calls in total | about 60 (Skill 1 included) | 8 (Skill 2 and 3 only) |
+| Objects cut out directly from the master | 4 of 8 | 6 of 8 |
+| Stage 0 pixels changed outside the removed areas | not measured | 0 |
+| Area of Stage 0 that had to be repainted | 46% | 31% |
+| PSD tiles that differ from the master | 466 | 175 |
+| Real PSB file made and checked | no | yes |
+| Skill 3 validators (sample, full, PSB) | could not run | all passed |
+
+What still needs work is the art itself: the master still hides parts of some furniture, Stage 0 has visible patch seams, and the PSD still drifts from the master. The new rules below stop those from being waved through.
+
+| # | What went wrong in the retest | Fix, in plain words |
+|---|---|---|
+| 20 | The master failed the occlusion check but was approved as a pilot once the retry budget ran out | Checks marked BLOCKING keep going to the 5-call stop, then go to the person. No standing approval covers them. |
+| 21 | The workbench and stove ran off the edge of the picture | The master prompt keeps every movable object inside the frame, and the occlusion check covers the canvas edge |
+| 22 | The PSD failed its validator (175 tiles) but was approved as a pilot, and Skill 3 carried on | Every validator line is BLOCKING. Skill 3 checks that the Skill 2 validator passes before it starts. |
+| 23 | Stage 0 had no validator, so ChatGPT measured it by hand | New `--stage stage0`: Stage 0 must equal the master outside the removed areas |
+| 24 | `transforms_baked = yes` failed the check 8 times | The validator accepts true/false, yes/no and 1/0 |
+
 ## Tests
 
 ```mermaid
@@ -111,14 +145,14 @@ xychart-beta
     title "Automated test cases per version"
     x-axis ["v1", "v2", "v2.1"]
     y-axis "Cases" 0 --> 60
-    bar [0, 34, 57]
+    bar [0, 34, 62]
 ```
 
-v1 had no test suite. v2.1 has 57 cases (Skill 1: 21, Skill 2: 21, Skill 3: 13, psdlite: 2), and all of them pass. Run them with `bash tests/run_tests.sh`.
+v1 had no test suite. v2.1 has 62 cases (Skill 1: 21, Skill 2: 26, Skill 3: 13, psdlite: 2), and all of them pass. Run them with `bash tests/run_tests.sh`.
 
 ## Still open
 
-- Re-run Skill 2 on real images with v2.1, to confirm fixes 9 to 15 in practice.
+- Better art at Skill 2: the retest showed the process works, but the master, Stage 0 and PSD still need a person to fix or approve them.
 - The Art Team opens one PSD and one PSB made by `psdlite.py` in Photoshop (a one-time check).
 - Confirm `round_stack` and `gl_position` with the Unity importer owner.
 - Test a real Unity import.
