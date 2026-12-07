@@ -1,0 +1,30 @@
+# Puzzle Artwork Brief
+
+- Project/book and puzzle ID:
+- Source Skill 1 package and selected row:
+- Approved Book Plan version and evidence:
+- Approved Visual Reference Package version and evidence:
+- Story beat, action and narration:
+- Art Direction text and supporting image paths:
+- Visual-direction supplement/version, file hashes, reference hierarchy and approved series calibration example (if any):
+- Color grading to preserve (hue balance, saturation, values, light, matte treatment); scene-specific dominant hues and why they fit:
+- Image generation/editing tool, model and settings actually used; note unavailable controls rather than inventing them:
+- Master style comparison evidence (full scene and subject/material crops), exact candidate version and unresolved deviations:
+- Master object-integrity inspection (candidate movable objects, defect crops, correction versions and unresolved issues):
+- Background view used (V01–V04, recommended or artist-selected) and its path; continuity:
+- round_stack (1_bottom default-unconfirmed / 1_top) and who confirmed it:
+- Source image size, 3:4 fit method, upscaler and 100% crop evidence:
+- Character images/versions, costumes, states, emotions and props:
+- Canvas width/height and target display: 3000 × 4000 px, 3:4 portrait (record any explicit user override).
+- User-supplied object target, request/answer evidence and strict/recommended/range status:
+- User-supplied gameplay-layer target, request/answer evidence and strict/recommended/range status:
+- Master-approved exact N and K:
+- Movable count budget: characters + large freestanding furniture + smaller props = N; allocation across K:
+- Character/furniture inventory and any explicit user-approved static exceptions (with evidence):
+- Fixed environment retained in Layer 0:
+- Movable-owner body parts/components, held-prop overlaps and reveal dependencies:
+- Static/movable exclusions and size/shape/safe-area requirements:
+- Selected technical profile, naming and PSD requirements:
+- Capability results and blockers:
+- Visible-pixel fidelity exceptions and hidden-region repair log:
+- Current stage and accepted artifact versions:

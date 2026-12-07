@@ -1,0 +1,149 @@
+# Art Story Skills
+
+Three AI skills that take a storybook from plain text to game-ready puzzle files for Art Story.
+A person approves the work at 12 checkpoints, and the AI does the rest in between.
+
+- **Version:** 2.1 (7 Dec 2026)
+- **Based on:** Mai V's original skills (4 Dec 2026)
+- **What changed since then:** see [CHANGES.md](CHANGES.md)
+- **For AI agents:** start with [AGENTS.md](AGENTS.md)
+- **ChatGPT only, or ChatGPT + Claude?** see [docs/which-ai-to-use.md](docs/which-ai-to-use.md)
+
+---
+
+## The pipeline at a glance
+
+```mermaid
+flowchart LR
+    A["📖 Story TXT<br/>+ reference images"] --> S1
+    subgraph S1["Skill 1 · Plan the book"]
+        direction TB
+        S1a["Art Direction"] --> S1b["Book Plan.xlsx"] --> S1c["4 background views per puzzle<br/>character sheets"]
+    end
+    S1 --> S2
+    subgraph S2["Skill 2 · Make one puzzle's artwork"]
+        direction TB
+        S2a["Master picture<br/>3000 × 4000"] --> S2b["Object plan"] --> S2c["Cut-out objects"] --> S2d["Stage 0<br/>(empty background)"] --> S2e["Layered PSD"]
+    end
+    S2 --> S3
+    subgraph S3["Skill 3 · Make it game-ready"]
+        direction TB
+        S3a["Guideline outlines"] --> S3b["Guideline PSD<br/>BG / GL / OBJ groups"] --> S3c["PSB for Unity"]
+    end
+    S3 --> U["🎮 Unity import"]
+```
+
+| Skill | Folder | Input | Output |
+|---|---|---|---|
+| 1. Plan Book & Visual References | [`skills/plan-book-visuals`](skills/plan-book-visuals) | Story TXT and reference images | Art Direction, `Book Plan.xlsx`, 4 background views per puzzle, character sheets |
+| 2. Produce Puzzle Artwork & Layered PSD | [`skills/produce-puzzle-artwork`](skills/produce-puzzle-artwork) | Skill 1 package, one puzzle | Master 3000 × 4000, transparent objects, Stage 0, layered PSD |
+| 3. Prepare Guidelines & Game-Ready PSB | [`skills/prepare-game-ready-psb`](skills/prepare-game-ready-psb) | Approved Skill 2 package | Guideline PSD, `id-mapping.csv`, PSB for Unity |
+
+## The 12 human checkpoints
+
+The AI stops at each one and waits. Nothing moves on until a person approves.
+Silence, a file name or a passing script never counts as approval.
+
+```mermaid
+flowchart LR
+    subgraph One["Skill 1"]
+        G1["A · Art Direction"] --> G2["1 · Book Plan"] --> G3["2 · Visual references"]
+    end
+    subgraph Two["Skill 2"]
+        G4["1 · Master"] --> G5["2 · Object plan"] --> G6["3 · Objects"] --> G7["4 · Stage 0"] --> G8["5 · PSD<br/>+ Art Team"]
+    end
+    subgraph Three["Skill 3"]
+        G9["1 · Sample guidelines"] --> G10["2 · Guideline PSD<br/>Art Team"] --> G11["3 · PSB"] --> G12["4 · Game import"]
+    end
+    G3 --> G4
+    G8 --> G9
+```
+
+Each checkpoint has a short must-pass list in that skill's `references/gate-checklists.md`.
+The AI fills in that list and shows it to you before it asks for approval.
+
+## Quick start
+
+### What you need
+
+| Need | Why |
+|---|---|
+| **ChatGPT Plus** ($20/month) or higher | Makes all the images. No API key needed. |
+| The 3 skill zips from [`dist/`](dist) | Upload them to ChatGPT (or Claude, Codex) as skills |
+| Your story as a `.txt` file and a few style reference images | The input to Skill 1 |
+| Photoshop (Art Team) | A one-time open test of the PSD and PSB, and the final Art Team review |
+| Unity (optional) | The real game-import test at the end |
+
+### Recommended ChatGPT settings
+
+| Setting | Use | Why |
+|---|---|---|
+| Model | The latest **Thinking** model | Its reasoning step keeps rooms and characters consistent |
+| Effort | **High** | Followed every checkpoint in the pilot. Extra High and Pro were not needed. |
+| Pace | **One image per turn**, then reply `next` | Asking for many images in one turn gave no usable images |
+| Image size | Accept the native size (about 1086 × 1448) | The skills log it, then fit and upscale to 3000 × 4000 |
+
+ChatGPT Plus has a rolling image limit. One puzzle used about 60 image calls in the pilot, so plan a full book over several days.
+
+### Run it
+
+1. Download `dist/art-story-skills-v2.1.zip` (everything: skills, docs, tests, example) or the three single-skill zips (`dist/<skill>-v2.1.zip`, the format ChatGPT and Claude accept as skills).
+2. Add the skills to ChatGPT (or another agent that reads `SKILL.md` skills).
+3. Start a chat: *"Use plan-book-visuals with my story TXT and reference images."* Attach the files.
+4. Approve each checkpoint when asked. Reply `next` between images.
+5. When Skill 1 is approved, say *"Use produce-puzzle-artwork for puzzle P001."* Then do the same with *prepare-game-ready-psb*.
+
+To try it on something small first, use the 2-scene test story in [`examples/The_Lantern_Fox.txt`](examples/The_Lantern_Fox.txt) and run only one puzzle.
+
+## What is inside each skill
+
+```
+skills/<skill>/
+├── SKILL.md              ← the instructions the AI follows (start here)
+├── CHANGELOG.md          ← what changed and why
+├── agents/openai.yaml    ← display name and default prompt for ChatGPT / Codex
+├── assets/               ← templates (Book Plan.xlsx, CSV templates, briefs)
+├── references/           ← detail the AI reads at the right step
+│   ├── gate-checklists.md   ← must-pass checks for every checkpoint
+│   └── chatgpt-runtime.md   ← how to run reliably inside ChatGPT
+└── scripts/              ← validators (and psdlite.py, a PSD/PSB writer)
+```
+
+## Checking the work automatically
+
+Every skill has a validator script. It checks the files, but not the art itself. A person still judges the art.
+
+```bash
+# Skill 1
+python skills/plan-book-visuals/scripts/validate_run_package.py <run-folder> [--handoff]
+# Skill 2
+python skills/produce-puzzle-artwork/scripts/validate-package.py <run-folder> --stage objects|psd|handoff
+# Skill 3
+python skills/prepare-game-ready-psb/scripts/validate-guidelines.py <file.psd|.psb> <skill2-run> <id-mapping.csv> --stage sample|full|psb
+```
+
+Requirements: Python 3 and Pillow (openpyxl for Skill 1). psd-tools is used if it is installed. If it isn't, the bundled `psdlite.py` is used, which is what happens inside ChatGPT.
+
+The test suite runs 57 small cases on fake packages, good and broken, and checks that each validator gives the right answer:
+
+```bash
+pip install pillow openpyxl psd-tools   # psd-tools is optional
+bash tests/run_tests.sh                 # 57 lines, each should end in OK
+```
+
+The last results are in [`tests/test-results.txt`](tests/test-results.txt).
+
+## Status and known limits
+
+| Item | Status |
+|---|---|
+| Skill 1 in ChatGPT | ✅ Passed a full pilot (1 puzzle, 13 images) |
+| Skill 2 in ChatGPT | ⚠️ Ran end to end. The fixes from the pilot are in v2.1 but not yet re-run on real images. |
+| Skill 3 in ChatGPT | ⚠️ Guideline sample made. The PSB can now be written with `psdlite.py`. |
+| PSD/PSB opened in Photoshop | ⏳ Needs one Art Team open test |
+| Unity import | ⏳ Not tested |
+| Layer order settings | ⏳ `round_stack` (default `1_bottom`) and `gl_position` (default `below_obj`) need the Unity importer owner to confirm |
+
+## Credits
+
+Original skills and pipeline design by Mai V (Art Story team). Review, fixes, validators and the ChatGPT pilot by David Nguyen with Claude.

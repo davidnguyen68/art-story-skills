@@ -1,0 +1,20 @@
+# Skill 3 run brief
+- Project/puzzle/version:
+- Final Skill 2 PSD, hash and approval evidence:
+- Master/reconstruction, manifest and locked map:
+- Derived N / K and reconciliation:
+- Source canvas: 3000 × 4000 unless explicitly overridden:
+- Movable owner / helper integrity:
+- Canonical guideline example, version and inspected path:
+- Guideline question asked / existing explicit choices reused:
+- Stroke width in working-canvas pixels: 5 px default; selected value and source (user/default):
+- Guideline color: white (#FFFFFF) default; selected value and source (user/default):
+- Opacity, caps and partial-cue treatment:
+- Safe margin / safe-zone mask, units and approval:
+- round_stack (from Skill 2 run.json; 1_bottom default-unconfirmed / 1_top) and who confirmed it:
+- gl_position (below_obj default-unconfirmed / above_obj) and who confirmed it:
+- Final grouping, numeric name map and z-order constraints:
+- Selected import derivative dimensions and explicit evidence (or none):
+- Target game/converter version and importer settings:
+- PSD writer / independent reader / PSB exporter and smoke-test results:
+- Current stage, accepted versions and blockers:

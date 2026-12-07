@@ -1,0 +1,17 @@
+ART DIRECTION — <book/style> — <version>
+Status: Proposed / Approved (record approval in Book Plan)
+Reference folder and inventory:
+Reference-to-rule mapping (filename; observed qualities; apply to):
+Proposed synthesis and conflicts requiring a decision:
+Overall mood:
+Medium and rendering:
+Palette and colour logic:
+Linework and texture:
+Lighting and atmosphere:
+Character proportions and facial treatment:
+Environment, architecture and materials:
+Composition and density (minimal large scene-defining elements):
+Continuity rules:
+Avoid rules:
+Artist instructions and scope:
+Technical requirements (background PNG, default 3:4; explicit override if any):

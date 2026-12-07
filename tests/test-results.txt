@@ -1,0 +1,58 @@
+S1   no approvals logged                          expect=fail got=fail OK
+S1   approved package                             expect=pass got=pass OK
+S1   approved, Gate 2 only submitted, --handoff   expect=fail got=fail OK
+S1   Gate 2 approved, --handoff                   expect=pass got=pass OK
+S1   recurring prop row (valid)                   expect=pass got=pass OK
+S1   2:3 backgrounds                              expect=fail got=fail OK
+S1   duplicate background view                    expect=fail got=fail OK
+S1   Book Plan version mismatch                   expect=fail got=fail OK
+S1   expression count != IDs                      expect=fail got=fail OK
+S1   ratio typed in Excel (time)                  expect=fail got=fail OK
+S1   2:3 fixed by 3:4 crop (valid)                expect=pass got=pass OK
+S1   Recommended Background != recommended view   expect=fail got=fail OK
+S1   no generation-log.csv                        expect=fail got=fail OK
+S1   logged size != file size                     expect=fail got=fail OK
+S1   gate2_candidate, before Gate 2               expect=pass got=pass OK
+S1   gate2_candidate left at --handoff            expect=fail got=fail OK
+S1   character sheet candidate, before Gate 2     expect=pass got=pass OK
+S1   character sheet candidate left at --handoff  expect=fail got=fail OK
+S1   character sheet not in generation log        expect=fail got=fail OK
+S1   pilot scope approved, PZ-02 skipped          expect=pass got=pass OK
+S1   out-of-scope row without Pilot approval      expect=fail got=fail OK
+S2   good package, objects stage                  expect=pass got=pass OK
+S2   good package, psd stage                      expect=pass got=pass OK
+S2   good package, handoff                        expect=pass got=pass OK
+S2   stacking conflict (round_stack 1_bottom)     expect=fail got=fail OK
+S2   round_stack missing -> DEFAULT 1_bottom      expect=fail got=fail OK
+S2   1024x1536 canvas                             expect=fail got=fail OK
+S2   empty gameplay layer                         expect=fail got=fail OK
+S2   object moved 150 px                          expect=fail got=fail OK
+S2   blank gameplay_layer cell                    expect=fail got=fail OK
+S2   missing PNG                                  expect=fail got=fail OK
+S2   no approval log, handoff                     expect=fail got=fail OK
+S2   2px edge halo (valid)                        expect=pass got=pass OK
+S2   broken PSD (renamed Layer 0, master shown)   expect=fail got=fail OK
+S2   no source_size/upscaler (v2.1)               expect=fail got=fail OK
+S2   no source_size, objects stage still ok       expect=pass got=pass OK
+S2   hidden parts texture-filled (not drawn)      expect=fail got=fail OK
+S2   hidden parts completed, with note (valid)    expect=pass got=pass OK
+S2   hidden parts completed, no note              expect=fail got=fail OK
+using DEFAULT 1_bottom (unconfirmed)
+S3   good guideline PSD                           expect=pass got=pass OK
+S3   good PSD, sample stage                       expect=pass got=pass OK
+S3   round groups in wrong order                  expect=fail got=fail OK
+S3   colliding hints, sample stage                expect=fail got=fail OK
+S3   GL_6 missing, GL_3 wrong layer               expect=fail got=fail OK
+S3   wrong colour (#FF0000 asked)                 expect=fail got=fail OK
+S3   gl_position above_obj asked                  expect=fail got=fail OK
+S3   PSD renamed to .psb                          expect=fail got=fail OK
+S3   header-flipped PSB                           expect=fail got=fail OK
+LITE psdlite selftest (produce-puzzle-artwork)    expect=pass got=pass OK
+LITE psdlite selftest (prepare-game-ready-psb)    expect=pass got=pass OK
+S2   no psd-tools: good PSD read by psdlite       expect=pass got=pass OK
+S2   no psd-tools: broken PSD caught by psdlite   expect=fail got=fail OK
+S2   pilot-only approvals, handoff                expect=fail got=fail OK
+S3   no psd-tools: good guideline PSD             expect=pass got=pass OK
+S3   no psd-tools: GL_6 missing caught            expect=fail got=fail OK
+S3   genuine PSB written by psdlite               expect=pass got=pass OK
+S3   psdlite PSB, no psd-tools                    expect=pass got=pass OK

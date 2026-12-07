@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill 3 — Prepare Guidelines & Game-Ready PSB"
+  short_description: "Turn approved puzzle PSDs into guidelines and PSB handoffs."
+  default_prompt: "Use $prepare-game-ready-psb with my approved Skill 2 package. Preserve its object ownership and artwork; validate the input and guideline profile before production."

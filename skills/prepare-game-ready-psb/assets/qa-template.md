@@ -1,0 +1,15 @@
+# Skill 3 QA
+- Exact source/output versions and hashes:
+- PSD/PSB internal inspection actually performed:
+- N/K, IDs, pair counts, group paths and names:
+- Object pixels/offsets/masks/effects and actual reconstruction:
+- Owner-off and all-movables-hidden check:
+- GL quality, partial contours, same-layer conflicts and safe zone:
+- Native working size and any derivative transform:
+- Artist corrections and synchronized files:
+- PSB export/reopen result:
+- Target-game import, visibility, depth and reveal check:
+- Unperformed checks and blockers:
+- Approval/version evidence:
+- Observed processing/review/correction/waiting times (otherwise unknown):
+- Status: review pending / PSD approved-export pending / PSB ready for import test / game-import verified

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill 1 — Plan Book & Visual References"
+  short_description: "Plan books, four-view backgrounds and character sheets"
+  default_prompt: "Use $plan-book-visuals with my story TXT and reference folder. Propose Art_Direction.txt for approval, then create the detailed XLSX plan and approved background and character references."

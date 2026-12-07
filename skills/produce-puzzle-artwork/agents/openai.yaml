@@ -1,0 +1,4 @@
+interface:
+  display_name: "Skill 2 — Produce Puzzle Artwork & Layered PSD"
+  short_description: "Turn approved puzzle briefs into artwork and layered PSDs"
+  default_prompt: "Use $produce-puzzle-artwork to continue from my approved Skill 1 package for the selected book and puzzle."
