@@ -33,3 +33,10 @@ Python 3, Pillow, psd-tools.
 - **ChatGPT treated `next` as approval for new work** (it began rewriting the skills after the run ended) and **a long code step timed out**. Runtime notes: `next` only continues the current run; process one object or image per code cell and save as you go.
 - **A failing blocking check was approved under a standing pilot approval** (v2.1 retest: master v03 failed the occlusion check but was logged Approved-pilot after the 2-retry budget ran out). BLOCKING checks now keep going to the 5-call hard stop and then go to the human. No standing approval covers them.
 - **Skill 3 carried on from a Skill 2 PSD that failed its validator** (v2.1 retest: 175 drift tiles, logged Approved-pilot). Intake now has a BLOCKING line: Skill 2 `validate-package.py --stage psd` (or `--stage handoff` for production) must pass on the received run folder. All validator lines in the gate checklist are BLOCKING, and no standing, pilot or test-quality approval covers a failing BLOCKING line.
+
+## v2.2 (2026-12-08): helper scripts
+- New `scripts/gate.py`: intake check (runs the bundled Skill 2 validator) and review sheets for sample guidelines, guideline psd, psb and game import (the first three run validate-guidelines.py). Game import cannot be logged as Approved without `--evidence-file`.
+- New `scripts/validate-skill2-package.py`: an exact copy of the Skill 2 validator, so the intake BLOCKING line can run inside Skill 3.
+- New `scripts/assemble.py game`: writes id-mapping.csv and the guideline PSD or a real PSB (BG; GL/Layer_k/GL_n; OBJ/Layer_k/n) from the Skill 2 package and the guideline pieces, using round_stack and gl_position, inventories the reopened file and runs the validator. On the real retest files it rebuilt the PSB identical layer for layer.
+- New `scripts/handoff.py`: `verify` the Skill 2 package at intake (`--production` refuses a pilot package), `seal` at the end.
+- All 4 approvals unchanged.

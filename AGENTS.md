@@ -18,7 +18,8 @@ Run the skills in order. Never skip a skill's intake checks.
 2. **Log every decision** in the run's approval log, with a version. A test-quality approval is logged as `Approved-pilot` and never counts for production handoff.
 3. **Run the validator** named in `SKILL.md` at each stage and show its output. A pass checks structure only. A person still judges the art. A failing validator, or any check marked **BLOCKING**, stops the gate: fix it first, or show the failure and let the person decide. No standing or pilot approval covers it.
 4. **Never fake results.** Don't rename a PSD to PSB, don't claim native 3000 × 4000 generation, and don't claim a Unity import that didn't happen. If something is blocked, say exactly what is missing and finish the rest.
-5. **Keep the canvas at 3000 × 4000** for Skill 2 and Skill 3 unless the user gives an override.
+5. **Use the helper scripts** listed in each `SKILL.md` instead of doing those steps by hand: `gate.py` at every checkpoint (it makes the review sheet and logs the person's decision; never write an approval log by hand), `handoff.py` at every handoff, `image_log.py` after every image call, `donor_patch.py` for hidden parts and Stage 0, `assemble.py` for tables and PSD/PSB files, `book_plan.py` for the workbook. If a script refuses something, show the person why. Don't work around it.
+6. **Keep the canvas at 3000 × 4000** for Skill 2 and Skill 3 unless the user gives an override.
 
 ## If you run in Codex with a local folder (the team's setup)
 

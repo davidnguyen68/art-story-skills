@@ -138,3 +138,5 @@ psdlite.write('/tmp/lite.psb', d.size, d.layers)
 PY
 c3 /tmp/lite.psb f3_good/id-mapping.csv "genuine PSB written by psdlite" pass --stage psb
 n3 /tmp/lite.psb f3_good/id-mapping.csv "psdlite PSB, no psd-tools" pass --stage psb
+# ---------- v2.2: shared helper scripts ----------
+bash "$HERE/run_v22.sh"

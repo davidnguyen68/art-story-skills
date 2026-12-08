@@ -2,6 +2,9 @@
 
 Every gate is a human approval. Do not ask for approval until every "Auto" and "Self-check" line passes; show the results to the reviewer. The reviewer still decides. Silence, file existence or a script pass is never approval. Log each decision in Approval Log (checkpoint, version, status, approver, date).
 
+
+Run the checkpoint with `python scripts/gate.py check <run> --gate "art direction"|"book plan"|"visual references" --version <v> --mark N=pass|fail|na:reason ...`. It runs the validator lines for you and numbers the other lines 1, 2, 3… in order; mark each one. It makes the review sheet to show the person and refuses to log an approval while any line fails or is unmarked. After the person answers: `python scripts/gate.py log <run> --gate ... --version <v> --status Approved|Approved-pilot|"Changes requested"|Rejected --reviewer <name> --evidence "<their words>"`.
+
 ## Gate A — Art Direction Approval (before Book Plan)
 Self-check
 - [ ] Every reference image opened and inspected; unreadable files listed.

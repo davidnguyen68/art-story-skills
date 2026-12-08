@@ -1,0 +1,13 @@
+# v2.2 scripts on the real ChatGPT v2.1 retest files (2026-12-08)
+# python3 tests/real_retest.py FINAL_ARTWORK_APPROVED.psd P001_PILOT_v01.psb <work>
+REAL objects tables built from the real cut-outs    expect=pass got=pass OK
+REAL rebuilt PSD = retest PSD, layer for layer      expect=pass got=pass OK
+REAL psd validator: 175-tile drift found            expect=pass got=pass OK
+REAL psd validator: Stage 0 outside-mask change found expect=pass got=pass OK
+REAL psd checkpoint offered for approval            expect=fail got=fail OK
+REAL psd logged as Approved-pilot anyway            expect=fail got=fail OK
+REAL game PSB from the pieces, psb validator        expect=pass got=pass OK
+REAL rebuilt PSB = retest PSB, layer for layer      expect=pass got=pass OK
+REAL donor Stage 0 on the real master               expect=pass got=pass OK
+      registration: scale 0.990, shift (-9.6, +6.2) px, match 0.968 (1 = identical) | join residual 17.91 | seam 0.63
+

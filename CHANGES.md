@@ -1,6 +1,6 @@
-# What changed: v1 → v2.1, in simple terms
+# What changed: v1 → v2.2, in simple terms
 
-**v1** is Mai V's original package (4 Dec 2026). **v2** came from a careful review with tests (7 Dec 2026). **v2.1** came from running the skills for real in ChatGPT on one test puzzle (7 Dec 2026).
+**v1** is Mai V's original package (4 Dec 2026). **v2** came from a careful review with tests (7 Dec 2026). **v2.1** came from running the skills for real in ChatGPT on one test puzzle (7 Dec 2026). **v2.2** adds six helper scripts that do the repetitive steps the same way every time (8 Dec 2026).
 
 The 12 human checkpoints are exactly the same in every version. Nothing was removed. The changes add checks, fix gaps, and make the skills work reliably inside ChatGPT.
 
@@ -14,6 +14,8 @@ timeline
                          : 19 problems found, 19 fixes
     7 Dec 2026 evening : v2.1 retest of Skill 2 and 3 in ChatGPT
                        : 5 more fixes, 62 test cases, all passing
+    8 Dec 2026 : v2.2 · Six shared helper scripts
+               : 109 test cases, plus 9 checks on the real retest files
 ```
 
 ## The big picture
@@ -50,6 +52,8 @@ flowchart TB
 | 3 · Guidelines & Game-Ready PSB | `CHANGELOG.md`, `references/gate-checklists.md`, `references/chatgpt-runtime.md`, `scripts/validate-guidelines.py`, `scripts/psdlite.py` |
 
 Each skill's `SKILL.md`, validator and templates were also updated. The details are in each `CHANGELOG.md`.
+
+v2.2 adds helper scripts to `scripts/` in each skill: `gate.py` and `handoff.py` (all three), `image_log.py` (Skills 1 and 2), `book_plan.py` (Skill 1), `donor_patch.py` (Skill 2), `assemble.py` (Skills 2 and 3) and `validate-skill2-package.py` (Skill 3). See [v2.2](#v22-six-helper-scripts-for-the-repetitive-steps).
 
 ---
 
@@ -138,17 +142,64 @@ What still needs work is the art itself: the master still hides parts of some fu
 | 23 | Stage 0 had no validator, so ChatGPT measured it by hand | New `--stage stage0`: Stage 0 must equal the master outside the removed areas |
 | 24 | `transforms_baked = yes` failed the check 8 times | The validator accepts true/false, yes/no and 1/0 |
 
+## v2.2: six helper scripts for the repetitive steps
+
+The pilots showed the same kinds of mistakes again and again: an approval logged for a checkpoint that had failed, sizes typed by hand that did not match the file, a 6th image call, a missing file at a handoff, a ratio that Excel turned into a time. Instructions alone did not stop them. v2.2 moves those steps into small scripts. The AI runs the script; the script does the step the same way every time and refuses the known mistakes.
+
+The 12 human checkpoints are unchanged. The scripts never approve anything.
+
+```mermaid
+flowchart LR
+    subgraph S1["Skill 1"]
+        b1["book_plan.py<br/>writes Book Plan.xlsx"] --> i1["image_log.py<br/>every image"] --> h1["handoff.py seal"]
+    end
+    subgraph S2["Skill 2"]
+        v2["handoff.py verify"] --> i2["image_log.py<br/>master 3000×4000"] --> d2["donor_patch.py<br/>hidden parts, Stage 0"] --> a2["assemble.py<br/>objects, psd"] --> h2["handoff.py seal"]
+    end
+    subgraph S3["Skill 3"]
+        v3["handoff.py verify"] --> a3["assemble.py game<br/>PSD / PSB"] --> h3["handoff.py seal"]
+    end
+    h1 --> v2
+    h2 --> v3
+    g["gate.py<br/>at all 12 checkpoints"] -.-> S1
+    g -.-> S2
+    g -.-> S3
+```
+
+| Script | What it does | Mistake it stops (seen in a pilot or test) |
+|---|---|---|
+| `gate.py` (all skills) | Runs the checkpoint's validator, reads its checklist, and writes a review sheet. Afterwards it writes the person's decision to the approval log in the exact format. | Approving a checkpoint whose validator failed or whose BLOCKING check failed, even as a pilot (retest fixes 20 and 22). Approving a version nobody reviewed. Files changed after review. |
+| `donor_patch.py` (Skill 2) | Lines an image-tool edit up with the master, matches its colour, blends a thin band, and proves nothing outside the area changed. Works for hidden object parts and for Stage 0. | Stage 0 redrawing the room; colour seams; a donor that moved or redrew the scene (pilot problems 10, 12, 15). |
+| `handoff.py` (all skills) | Fingerprints every file at a handoff; the next skill checks them on arrival. | A missing PNG or an edited table after approval. A pilot package used for production. |
+| `image_log.py` (Skills 1, 2) | Measures each image, fits it to exact 3:4, upscales the master, writes the log and run.json, and counts calls. | Sizes typed by hand, stretched or 2:3 pictures, a 6th call, missed upscaler records (pilot problems 5, 6, 7). |
+| `assemble.py` (Skills 2, 3) | Writes object_manifest, layer_inventory, id-mapping, the PSD and the PSB from the real files, then reopens them in every reader available. | Tables that do not match the pixels, wrong group order, a PSD renamed to PSB. |
+| `book_plan.py` (Skill 1) | Writes Book Plan.xlsx from structured data and fills paths, counts and versions. | A misspelt column, a count that disagrees with its ID list, the ratio typed as a time. |
+
+Each script lives once in `shared/scripts/` and is copied into the skills that use it, so every skill zip still works on its own. `python shared/sync.py --check` (part of the tests) fails if a copy differs. Skill 3 now also carries a copy of the Skill 2 validator, so its intake check runs inside Skill 3.
+
+### Tested on the real retest files
+
+The scripts were also run on the real PSD and PSB that ChatGPT made in the v2.1 retest ([tests/real-retest-results.txt](tests/real-retest-results.txt)):
+
+| Check | Result |
+|---|---|
+| Rebuild the Skill 2 PSD from its own cut-outs with `assemble.py` | Identical to the retest PSD, layer for layer |
+| Run the psd checkpoint on it | **Blocked**: the validator finds the same 175-tile drift and the Stage 0 change outside the removed areas |
+| Log it as `Approved-pilot` anyway (what happened in the retest) | **Refused** |
+| Rebuild the Skill 3 PSB from the pieces | Identical to the retest PSB, layer for layer; the PSB validator passes |
+| Join a moved, rescaled, re-lit edit to the real master as Stage 0 | Lined up (scale and shift found), 0 pixels changed outside the allowed area |
+
 ## Tests
 
 ```mermaid
 xychart-beta
     title "Automated test cases per version"
-    x-axis ["v1", "v2", "v2.1"]
-    y-axis "Cases" 0 --> 60
-    bar [0, 34, 62]
+    x-axis ["v1", "v2", "v2.1", "v2.2"]
+    y-axis "Cases" 0 --> 120
+    bar [0, 34, 62, 109]
 ```
 
-v1 had no test suite. v2.1 has 62 cases (Skill 1: 21, Skill 2: 26, Skill 3: 13, psdlite: 2), and all of them pass. Run them with `bash tests/run_tests.sh`.
+v1 had no test suite. v2.1 had 62 cases. v2.2 adds 47 for the helper scripts (checkpoint helper 17, handoff 6, image log 8, file writer 7, donor repair 4, Book Plan writer 5), for 109 in all, and every one passes. Run them with `bash tests/run_tests.sh`. The 9 checks on the real retest files need those files, so they run separately (`tests/real_retest.py`).
 
 ## Still open
 

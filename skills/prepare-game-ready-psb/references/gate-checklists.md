@@ -2,6 +2,9 @@
 
 Each gate is a human approval. Complete every Auto and Self-check line, show the results, then ask with the APPROVAL REQUIRED header. A line marked **BLOCKING** must pass before the gate is offered at all: no standing, pilot or test-quality approval covers it. A script pass, a saved file or silence is never approval. Log decisions in approval-log.csv with these checkpoint names: sample guidelines, guideline psd, psb, game import.
 
+
+Run the checkpoint with `python scripts/gate.py check <run> --gate intake|"sample guidelines"|"guideline psd"|psb|"game import" --version <v> [--file <psd/psb> --skill2 <run> --mapping id-mapping.csv] --mark N=pass|fail|na:reason ...`. It runs the validator lines for you and numbers the other lines 1, 2, 3… in order; mark each one. It makes the review sheet to show the person and refuses to log an approval while any line fails or is unmarked. After the person answers: `python scripts/gate.py log <run> --gate ... --version <v> --status Approved|Approved-pilot|"Changes requested"|Rejected --reviewer <name> --evidence "<their words>"`.
+
 ## Intake (no approval, but blocks production)
 - [ ] Skill 2 approval log shows master, object plan, objects, stage 0 and psd Approved with versions.
 - [ ] **BLOCKING** · Skill 2 `validate-package.py <run> --stage psd` passes on the received run folder (`--stage handoff` for production). If it fails, send the run back to Skill 2; do not draw guidelines on top of it.

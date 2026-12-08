@@ -31,3 +31,4 @@ flowchart LR
 | 6 | **Unity import test** of one PSB | **Unity developer** | ⏳ | Import the PSB from item 4 and play one round |
 | 7 | **Share the repo with Mai V** and agree that it is the single source of truth | **David** | ⏳ | Invite her to the GitHub repo. From then on, changes go here, not to copies in Slack. |
 | 8 | Repo access | **David** | ✅ Private | Invite only the people who should see the pipeline |
+| 9 | Try the v2.2 helper scripts in a live run (ChatGPT or Codex) | Next person to run a puzzle | ⏳ | Run one puzzle with the scripts the SKILL.md files name. Note any step where a script refused something it should have allowed, or the AI skipped a script. |

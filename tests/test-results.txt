@@ -1,3 +1,4 @@
+# bash tests/run_tests.sh — 2026-12-08 — 109/109 OK
 S1   no approvals logged                          expect=fail got=fail OK
 S1   approved package                             expect=pass got=pass OK
 S1   approved, Gate 2 only submitted, --handoff   expect=fail got=fail OK
@@ -61,3 +62,50 @@ S3   no psd-tools: good guideline PSD             expect=pass got=pass OK
 S3   no psd-tools: GL_6 missing caught            expect=fail got=fail OK
 S3   genuine PSB written by psdlite               expect=pass got=pass OK
 S3   psdlite PSB, no psd-tools                    expect=pass got=pass OK
+SYNC shared script copies identical               expect=pass got=pass OK
+GATE master, checklist not marked (exit 3)        expect=3    got=3    OK
+GATE occlusion BLOCKING line failed               expect=fail got=fail OK
+GATE Approved-pilot of that blocked master        expect=fail got=fail OK
+GATE approval without the reviewer's words        expect=fail got=fail OK
+GATE master all lines pass, approval logged       expect=pass got=pass OK
+GATE approval of a version never reviewed         expect=fail got=fail OK
+GATE log row written in the exact format          expect=pass got=pass OK
+GATE stage 0 drift: validator fails, blocked      expect=fail got=fail OK
+GATE Approved-pilot of failing-validator stage 0  expect=fail got=fail OK
+GATE files changed after the review sheet         expect=fail got=fail OK
+GATE Skill 1 Gate 2 logged in xlsx, --handoff     expect=pass got=pass OK
+GATE Skill 1 Gate 2 with no earlier approvals     expect=fail got=fail OK
+GATE Skill 3 intake runs Skill 2 validator (ok)   expect=pass got=pass OK
+GATE Skill 3 intake on Stage 0 drift package      expect=fail got=fail OK
+GATE Skill 3 sample guidelines checkpoint         expect=pass got=pass OK
+GATE game import approved without evidence        expect=fail got=fail OK
+HAND sealed package arrives unchanged             expect=pass got=pass OK
+HAND missing PNG in the handoff                   expect=fail got=fail OK
+HAND manifest edited after sealing                expect=fail got=fail OK
+HAND pilot package, production intake             expect=fail got=fail OK
+HAND pilot package, pilot intake                  expect=pass got=pass OK
+HAND no handoff manifest                          expect=fail got=fail OK
+IMG  2:3 picture without a fit method             expect=fail got=fail OK
+IMG  --fit crop gives an exact 3:4 file           expect=pass got=pass OK
+IMG  same file added twice counts one call        expect=pass got=pass OK
+IMG  not an image (exit 2)                        expect=2    got=2    OK
+IMG  2 failed calls in a row flagged              expect=pass got=pass OK
+IMG  6th image call for one asset                 expect=fail got=fail OK
+IMG  master upscaled, run.json source_size set    expect=pass got=pass OK
+IMG  2:3 backgrounds taken in through the log     expect=pass got=pass OK
+ASM  objects: tables built from the cut-outs      expect=pass got=pass OK
+ASM  psd: written, reopened, validator passes     expect=pass got=pass OK
+ASM  objects: one cut-out missing                 expect=fail got=fail OK
+ASM  objects: off canvas without an exception     expect=fail got=fail OK
+ASM  game: guideline PSD from the pieces          expect=pass got=pass OK
+ASM  game: real PSB (version 2), psb validator    expect=pass got=pass OK
+ASM  verify: PSD renamed to .psb                  expect=fail got=fail OK
+DONR Stage 0 from a moved, rescaled, re-lit edit  expect=pass got=pass OK
+DONR result passes the Stage 0 outside-mask rule  expect=pass got=pass OK
+DONR unrelated (mirrored) donor refused           expect=fail got=fail OK
+DONR object: visible pixels kept, hidden part added expect=pass got=pass OK
+BOOK workbook written from data, then filled      expect=pass got=pass OK
+BOOK misspelt column name                         expect=fail got=fail OK
+BOOK typed count disagrees with the ID list       expect=fail got=fail OK
+BOOK four views marked recommended                expect=fail got=fail OK
+BOOK ratio typed in Excel (time) repaired         expect=pass got=pass OK

@@ -34,3 +34,11 @@ Each fix comes from a problem seen while running this skill in ChatGPT (Images 2
 - Runtime notes (shared file): ChatGPT stream errors (Retry, resume from files), Stage 0 donor rule, no `pip install` in ChatGPT.
 - **ChatGPT treated `next` as approval for new work** (it began rewriting the skills after the run ended) and **a long code step timed out**. Runtime notes: `next` only continues the current run; process one object or image per code cell and save as you go.
 - **A failing blocking check was approved under a standing pilot approval** (v2.1 retest: master v03 failed the occlusion check but was logged Approved-pilot after the 2-retry budget ran out). BLOCKING checks now keep going to the 5-call hard stop and then go to the human. No standing approval covers them.
+
+## v2.2 (2026-12-08): helper scripts
+- New `scripts/gate.py`: makes the review sheet at Gate A, Gate 1, Gate 2 and Pilot scope (Gate 2 runs the validator), then writes the person's decision into the Approval Log row with the exact checkpoint name. Refuses Approved / Approved-pilot for a version whose sheet is blocked or was never made, and asks for the reviewer's own words as evidence.
+- New `scripts/book_plan.py`: writes Book Plan.xlsx from structured data (refuses unknown column names and counts that disagree with their ID lists), fills Handoff Map paths, recommended background, image sizes and approved versions, and writes ratio and version cells as text (repairs a ratio Excel turned into a time).
+- New `scripts/image_log.py`: measures every generated image, keeps the native file, fits to exact 3:4 by centre-crop when asked (never stretches), writes generation-log.csv, counts calls and refuses a 6th call for one asset; warns after 2 failed calls in a row.
+- New `scripts/handoff.py`: `seal` fingerprints the package at handoff (Skill 2 runs `verify`).
+- SKILL.md has a "Helper scripts" table; gate-checklists.md explains how to run a checkpoint with gate.py. All 3 approvals unchanged.
+- Tested: 47 new cases in tests/run_v22.sh, all passing.

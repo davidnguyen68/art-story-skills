@@ -2,6 +2,9 @@
 
 Each gate is a human approval. Complete every Auto and Self-check line first and show the results; then ask with the APPROVAL REQUIRED header. Silence, a filename or a script pass is never approval. A line marked **BLOCKING** must pass before the gate is offered at all (every validator line is BLOCKING): no standing, pilot or test-quality approval covers a gate with a failing BLOCKING line. A pilot or test-quality approval is logged with status `Approved-pilot` (or a note saying pilot / test quality); it lets a test run continue but never counts for production handoff, and the handoff validator refuses it. Log every decision in approval-log.csv using these exact checkpoint names: master, object plan, objects, stage 0, psd.
 
+
+Run the checkpoint with `python scripts/gate.py check <run> --gate master|"object plan"|objects|"stage 0"|psd --version <v> --mark N=pass|fail|na:reason ...`. It runs the validator lines for you and numbers the other lines 1, 2, 3… in order; mark each one. It makes the review sheet to show the person and refuses to log an approval while any line fails or is unmarked. After the person answers: `python scripts/gate.py log <run> --gate ... --version <v> --status Approved|Approved-pilot|"Changes requested"|Rejected --reviewer <name> --evidence "<their words>"`.
+
 ## Intake (no approval, but blocks production)
 - [ ] Skill 1 Gate 1 and Gate 2 are Approved with versions (read the Approval Log).
 - [ ] N and K answered by the user this run (Skill 1 recommendation offered, not assumed).

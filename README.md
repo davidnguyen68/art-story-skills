@@ -3,7 +3,7 @@
 Three AI skills that take a storybook from plain text to game-ready puzzle files for Art Story.
 A person approves the work at 12 checkpoints, and the AI does the rest in between.
 
-- **Version:** 2.1 (7 Dec 2026)
+- **Version:** 2.2 (8 Dec 2026)
 - **Based on:** Mai V's original skills (4 Dec 2026)
 - **What changed since then:** see [CHANGES.md](CHANGES.md)
 - **For AI agents:** start with [AGENTS.md](AGENTS.md)
@@ -102,7 +102,7 @@ flowchart LR
     H["👤 You approve<br/>12 checkpoints"] --> C
 ```
 
-1. Clone this repo, or unzip `dist/art-story-skills-v2.1.zip`, and install the skills from `skills/` into Codex.
+1. Clone this repo, or unzip `dist/art-story-skills-v2.2.zip`, and install the skills from `skills/` into Codex.
 2. Make a run folder for the book, for example `~/ArtStory/<book>/`, and put the story TXT and reference images in it.
 3. Open Codex in that folder and say: *"Use plan-book-visuals with the story TXT and reference images in this folder."*
 4. Install the checker libraries once: `pip install pillow openpyxl psd-tools`. Locally the validators use psd-tools. `psdlite.py` is only the fallback.
@@ -113,7 +113,7 @@ The ChatGPT runtime rules (one image per turn, hard stop of 5 calls per item, do
 
 ### Run it: ChatGPT web only (no local folder)
 
-1. Download `dist/art-story-skills-v2.1.zip` (everything: skills, docs, tests, example) or the three single-skill zips (`dist/<skill>-v2.1.zip`, the format ChatGPT and Claude accept as skills).
+1. Download `dist/art-story-skills-v2.2.zip` (everything: skills, docs, tests, example) or the three single-skill zips (`dist/<skill>-v2.2.zip`, the format ChatGPT and Claude accept as skills).
 2. Add the skills to ChatGPT (or another agent that reads `SKILL.md` skills).
 3. Start a chat: *"Use plan-book-visuals with my story TXT and reference images."* Attach the files.
 4. Approve each checkpoint when asked. Reply `next` between images.
@@ -132,7 +132,7 @@ skills/<skill>/
 ├── references/           ← detail the AI reads at the right step
 │   ├── gate-checklists.md   ← must-pass checks for every checkpoint
 │   └── chatgpt-runtime.md   ← how to run reliably inside ChatGPT
-└── scripts/              ← validators (and psdlite.py, a PSD/PSB writer)
+└── scripts/              ← validators and helper scripts (gate.py, handoff.py, …; see below)
 ```
 
 ## Checking the work automatically
@@ -148,13 +148,28 @@ python skills/produce-puzzle-artwork/scripts/validate-package.py <run-folder> --
 python skills/prepare-game-ready-psb/scripts/validate-guidelines.py <file.psd|.psb> <skill2-run> <id-mapping.csv> --stage sample|full|psb
 ```
 
-Requirements: Python 3 and Pillow (openpyxl for Skill 1). psd-tools is used if it is installed. If it isn't, the bundled `psdlite.py` is used, which is what happens inside ChatGPT.
+## Helper scripts (v2.2)
 
-The test suite runs 62 small cases on fake packages, good and broken, and checks that each validator gives the right answer:
+Six small scripts do the repetitive steps the same way every time, so the AI does not do them by hand. Each skill's `SKILL.md` says when to run them.
+
+| Script | In skills | What it does |
+|---|---|---|
+| `gate.py` | 1, 2, 3 | Makes the review sheet at each checkpoint (validator output plus checklist), and logs the person's decision. Refuses to log an approval for a blocked or unreviewed version. Never approves anything itself. |
+| `handoff.py` | 1, 2, 3 | `seal` fingerprints every file at the end of a skill; `verify` checks them at the start of the next one |
+| `image_log.py` | 1, 2 | Measures each generated image, fits it to 3:4, upscales the master, logs it, and stops at 5 calls per item |
+| `donor_patch.py` | 2 | Joins an image-tool edit to the master pixels (hidden object parts, Stage 0) and proves nothing else changed |
+| `assemble.py` | 2, 3 | Writes the tables, the PSD and the PSB from the real files, then reopens them in every reader available |
+| `book_plan.py` | 1 | Writes Book Plan.xlsx from structured data and fills paths, counts and versions |
+
+They live once in [`shared/scripts`](shared/scripts) and are copied into each skill (`python shared/sync.py`), so each skill zip works on its own. See [CHANGES.md](CHANGES.md#v22-six-helper-scripts-for-the-repetitive-steps).
+
+Requirements: Python 3 and Pillow (openpyxl for Skill 1, numpy for `donor_patch.py`). psd-tools is used if it is installed. If it isn't, the bundled `psdlite.py` is used, which is what happens inside ChatGPT.
+
+The test suite runs 109 small cases on fake packages, good and broken, and checks that each validator and helper script gives the right answer:
 
 ```bash
 pip install pillow openpyxl psd-tools   # psd-tools is optional
-bash tests/run_tests.sh                 # 62 lines, each should end in OK
+bash tests/run_tests.sh                 # 109 lines, each should end in OK
 ```
 
 The last results are in [`tests/test-results.txt`](tests/test-results.txt).
@@ -164,9 +179,10 @@ The last results are in [`tests/test-results.txt`](tests/test-results.txt).
 | Item | Status |
 |---|---|
 | Skill 1 in ChatGPT | ✅ Passed a full pilot (1 puzzle, 13 images) |
-| Skill 2 in ChatGPT | ⚠️ Ran end to end. The fixes from the pilot are in v2.1 but not yet re-run on real images. |
-| Skill 3 in ChatGPT | ⚠️ Guideline sample made. The PSB can now be written with `psdlite.py`. |
-| PSD/PSB opened in other programs | ✅ psd-tools, ImageMagick, GIMP (see tests/reader-compat) |
+| Skill 2 in ChatGPT | ⚠️ Retest ran end to end (pilot quality). Art quality still needs a person: the PSD drifts from the master, and the psd checkpoint now blocks it. |
+| Skill 3 in ChatGPT | ✅ Retest made a real PSB that passes its validator |
+| Helper scripts (v2.2) | ✅ 47 test cases; on the real retest files they rebuild the PSD and PSB exactly and block the drifting PSD. Not yet used in a live ChatGPT or Codex run. |
+| PSD/PSB opened in other programs | ✅ psd-tools, ImageMagick, GIMP, Krita, ag-psd, Photopea (see tests/reader-compat) |
 | PSD/PSB opened in Photoshop | ⏳ Needs one Art Team open test |
 | Unity import | ⏳ Not tested |
 | Layer order settings | ⏳ `round_stack` (default `1_bottom`) and `gl_position` (default `below_obj`) need the Unity importer owner to confirm |
